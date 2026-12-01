@@ -325,8 +325,20 @@ addEventListener("mousemove",e=>add(e.clientX,e.clientY),{passive:true});addEven
       });
     }
 
-    const cats = ["All", ...new Set(visible.map(i => i.category).filter(Boolean))];
     if (tabs) {
+      const studioCats = [
+      "Varmala Preservation",
+      "Rose Frames",
+      "Newborn Milestones",
+      "Resin Wall Clocks",
+      "Nameplates",
+      "Keychains",
+      "Blood Resin",
+      "Silk Thread Bangles",
+      "Kunafa Chocolates",
+      "Memorial Keepsake"
+    ];
+    const cats = ["All", ...new Set([...studioCats, ...visible.map(i => i.category).filter(Boolean)])];
       tabs.innerHTML = "";
       cats.forEach((c, idx) => {
         const b = document.createElement("button");
