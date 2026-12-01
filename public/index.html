@@ -271,4 +271,82 @@ addEventListener("touchstart",e=>{lx=e.touches[0].clientX;ly=e.touches[0].client
 addEventListener("touchmove",e=>add(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
 addEventListener("touchend",()=>{lx=null});
 addEventListener("mousemove",e=>add(e.clientX,e.clientY),{passive:true});addEventListener("mouseleave",()=>{lx=null})}
-</script></body></html>
+</script></body><script>
+(async function syncPublicCatalogFromAdmin() {
+  const ADMIN_API = "https://togethertales-admin.resinstudio.workers.dev/api/products";
+  try {
+    const res = await fetch(ADMIN_API, { cache: "no-store" });
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (!Array.isArray(remote)) return;
+
+    const visible = remote.filter(item => item && !item.hidden);
+    const grid = document.getElementById("grid");
+    const slider = document.getElementById("slider");
+    const tabs = document.getElementById("tabs");
+    if (!grid) return;
+
+    const cats = ["All", ...new Set(visible.map(i => i.category).filter(Boolean))];
+    if (tabs) {
+      tabs.innerHTML = "";
+      cats.forEach((c, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab" + (idx === 0 ? " on" : "");
+        b.textContent = c;
+        b.addEventListener("click", () => {
+          tabs.querySelectorAll(".tab").forEach(t => t.classList.remove("on"));
+          b.classList.add("on");
+          renderCards(c === "All" ? visible : visible.filter(x => x.category === c));
+        });
+        tabs.appendChild(b);
+      });
+    }
+
+    function openItem(item, imgSrc) {
+      const lb = document.getElementById("lb");
+      if (!lb) return;
+      const lbi = document.getElementById("lbi");
+      const lbc = document.getElementById("lbc");
+      const lbn = document.getElementById("lbn");
+      const lbw = document.getElementById("lbw");
+      if (lbi) { lbi.src = imgSrc; lbi.alt = item.title || ""; }
+      if (lbc) lbc.textContent = item.category || "";
+      if (lbn) lbn.textContent = item.title || "";
+      if (lbw) {
+        const msg = encodeURIComponent(`Hi Together Tales, I'd like to order: ${item.title || "this design"}`);
+        lbw.href = `https://wa.me/?text=${msg}`;
+      }
+      lb.classList.add("open", "show");
+    }
+
+    function renderCards(list) {
+      grid.innerHTML = "";
+      list.forEach(item => {
+        const imgSrc = (Array.isArray(item.images) && item.images[0]) || item.image || "";
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "card";
+        card.innerHTML = `${imgSrc ? `<img src="${imgSrc}" alt="${(item.title || "").replace(/"/g, "&quot;")}" loading="lazy">` : ""}<div class="ov"><b>${item.title || ""}</b><span>${item.category || ""}</span></div>`;
+        card.addEventListener("click", () => openItem(item, imgSrc));
+        grid.appendChild(card);
+      });
+    }
+
+    renderCards(visible);
+    if (slider && visible.length) {
+      slider.innerHTML = "";
+      visible.slice(0, 6).forEach(item => {
+        const imgSrc = (Array.isArray(item.images) && item.images[0]) || item.image || "";
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "card";
+        card.innerHTML = `${imgSrc ? `<img src="${imgSrc}" alt="${(item.title || "").replace(/"/g, "&quot;")}" loading="lazy">` : ""}<div class="ov"><b>${item.title || ""}</b><span>${item.category || ""}</span></div>`;
+        card.addEventListener("click", () => openItem(item, imgSrc));
+        slider.appendChild(card);
+      });
+    }
+  } catch (_) {}
+})();
+</script>
+</html>
