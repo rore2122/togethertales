@@ -348,8 +348,13 @@ addEventListener("mousemove",e=>add(e.clientX,e.clientY),{passive:true});addEven
         b.addEventListener("click", () => {
           tabs.querySelectorAll(".tab").forEach(t => t.classList.remove("on"));
           b.classList.add("on");
-          renderCards(grid, c === "All" ? visible : visible.filter(x => x.category === c));
-        });
+const matches = c === "All"
+            ? visible
+            : visible.filter(x => String(x.category || "").trim().toLowerCase() === c.toLowerCase());
+          renderCards(grid, matches);
+          if (!matches.length) {
+            grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;opacity:.75;margin:20px 0">No frames in ${escapeHtml(c)} yet.</p>`;
+          }        });
         tabs.appendChild(b);
       });
       function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
