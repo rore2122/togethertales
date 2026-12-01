@@ -340,6 +340,27 @@ addEventListener("mousemove",e=>add(e.clientX,e.clientY),{passive:true});addEven
         });
         tabs.appendChild(b);
       });
+      function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+    }function renderCards(targetEl, list) {
+      if (!targetEl) return;
+      targetEl.innerHTML = "";
+      list.forEach(item => {
+        const imgSrc = resolveImg(item);
+        const title = escapeHtml(item.title || "");
+        const cat = escapeHtml(item.category || "");
+        const desc = escapeHtml(item.description || item.desc || "");
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "card";
+        card.innerHTML = `${imgSrc ? `<img src="${imgSrc}" alt="${title}" loading="lazy">` : ""}<div class="ov"><b>${title}</b><span>${cat}</span>${desc ? `<p style="margin:4px 0 0;font-size:.82rem;opacity:.92;line-height:1.35">${desc}</p>` : ""}</div>`;
+        const ov = card.querySelector(".ov");
+        if (window.matchMedia("(min-width:900px)").matches && ov) {
+          card.addEventListener("mouseenter", () => { ov.style.transform = "none"; ov.style.opacity = "1"; });
+          card.addEventListener("mouseleave", () => { ov.style.transform = ""; ov.style.opacity = ""; });
+        }
+        card.addEventListener("click", () => openItem(item, imgSrc));
+        targetEl.appendChild(card);
+      });
     }
 
     renderCards(grid, visible);
@@ -348,5 +369,4 @@ addEventListener("mousemove",e=>add(e.clientX,e.clientY),{passive:true});addEven
 })();
 </script>
 </body>
-</html></body><
 </html>
