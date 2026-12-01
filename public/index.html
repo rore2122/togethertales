@@ -348,5 +348,85 @@ addEventListener("mousemove",e=>add(e.clientX,e.clientY),{passive:true});addEven
     }
   } catch (_) {}
 })();
+</script><script>
+(async function syncPublicCatalogFromAdmin() {
+  const ADMIN_ORIGIN = "https://togethertales-admin.resinstudio.workers.dev";
+  const ADMIN_API = `${ADMIN_ORIGIN}/api/products`;
+  try {
+    const res = await fetch(ADMIN_API, { cache: "no-store" });
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (!Array.isArray(remote) || !remote.length) return;
+
+    const visible = remote.filter(item => item && !item.hidden);
+    if (!visible.length) return;
+
+    function resolveImg(item) {
+      const raw = (Array.isArray(item.images) && item.images[0])
+        || (Array.isArray(item.photos) && item.photos[0])
+        || item.image
+        || "";
+      if (!raw) return "";
+      if (raw.startsWith("http") || raw.startsWith("data:")) return raw;
+      return `${ADMIN_ORIGIN}${raw.startsWith("/") ? "" : "/"}${raw}`;
+    }
+
+    const grid = document.getElementById("grid");
+    const slider = document.getElementById("slider");
+    const tabs = document.getElementById("tabs");
+    if (!grid) return;
+
+    function openItem(item, imgSrc) {
+      const lb = document.getElementById("lb");
+      if (!lb) return;
+      const lbi = document.getElementById("lbi");
+      const lbc = document.getElementById("lbc");
+      const lbn = document.getElementById("lbn");
+      const lbw = document.getElementById("lbw");
+      if (lbi) { lbi.src = imgSrc; lbi.alt = item.title || ""; }
+      if (lbc) lbc.textContent = item.category || "";
+      if (lbn) lbn.textContent = item.title || "";
+      if (lbw) {
+        const msg = encodeURIComponent(`Hi Together Tales, I'd like to order: ${item.title || "this design"}`);
+        lbw.href = `https://wa.me/?text=${msg}`;
+      }
+      lb.classList.add("open", "show");
+    }
+
+    function renderCards(targetEl, list) {
+      if (!targetEl) return;
+      targetEl.innerHTML = "";
+      list.forEach(item => {
+        const imgSrc = resolveImg(item);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "card";
+        card.innerHTML = `${imgSrc ? `<img src="${imgSrc}" alt="${(item.title || "").replace(/"/g, "&quot;")}" loading="lazy">` : ""}<div class="ov"><b>${item.title || ""}</b><span>${item.category || ""}</span></div>`;
+        card.addEventListener("click", () => openItem(item, imgSrc));
+        targetEl.appendChild(card);
+      });
+    }
+
+    const cats = ["All", ...new Set(visible.map(i => i.category).filter(Boolean))];
+    if (tabs) {
+      tabs.innerHTML = "";
+      cats.forEach((c, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab" + (idx === 0 ? " on" : "");
+        b.textContent = c;
+        b.addEventListener("click", () => {
+          tabs.querySelectorAll(".tab").forEach(t => t.classList.remove("on"));
+          b.classList.add("on");
+          renderCards(grid, c === "All" ? visible : visible.filter(x => x.category === c));
+        });
+        tabs.appendChild(b);
+      });
+    }
+
+    renderCards(grid, visible);
+    renderCards(slider, visible.slice(0, 6));
+  } catch (_) {}
+})();
 </script>
 </html>
